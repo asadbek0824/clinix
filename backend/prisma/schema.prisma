@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  fullName  String
+  role      String   @default("doctor")
+  createdAt DateTime @default(now())
+  records   MedicalRecord[]
+}
+
+model Patient {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  birthDate DateTime?
+  address   String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  records   MedicalRecord[]
+}
+
+model MedicalRecord {
+  id                    Int      @id @default(autoincrement())
+  patientId             Int
+  patient               Patient  @relation(fields: [patientId], references: [id])
+  doctorId              Int
+  doctor                User     @relation(fields: [doctorId], references: [id])
+  
+  // Section 1: Basic info
+  institution           String?
+  recordNumber          String?
+  
+  // Section 2-5: Patient data
+  birthDate             DateTime?
+  workPlace             String?
+  ambulatoryDiagnosis   String?
+  hospitalDiagnosis     String?
+  sentTo                String?
+  
+  // Section 6: Diagnosis
+  mainDiagnosis         String?
+  complications         String?
+  
+  // Section 7: Anamnesis
+  anamnesis             String?
+  childInfo             String?
+  hospitalAppeal        String?
+  treatmentResult       String?
+  generalCondition      String?
+  
+  // Physical exam
+  muscleTone            String?
+  heartSystem           String?
+  lungSystem            String?
+  abdomen               String?
+  
+  // Lab tests
+  bloodAlt              String?
+  bloodAst              String?
+  bloodAnp              String?
+  bloodAnother          String?
+  urine                 String?
+  bacteriology          String?
+  otherTests            String?
+  
+  // Treatment
+  treatment             Json?
+  
+  // Recommendations
+  recommendations       String?
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
